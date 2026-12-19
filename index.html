@@ -1,1 +1,653 @@
 
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>拼拼豆豆｜Perler Studio</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    :root {
+      --ink: #292838;
+      --muted: #77748a;
+      --paper: #fffdf8;
+      --panel: #ffffff;
+      --line: #e9e5dc;
+      --accent: #7d67df;
+      --accent-soft: #eeeafe;
+      --shadow: 0 18px 50px rgba(54, 49, 78, .10);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background:
+        radial-gradient(circle at 12% 15%, rgba(255, 213, 130, .24), transparent 25rem),
+        radial-gradient(circle at 88% 82%, rgba(125, 103, 223, .13), transparent 28rem),
+        #f7f5ef;
+    }
+
+    button, input { font: inherit; }
+    button { color: inherit; }
+
+    .app {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 28px 38px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3px;
+      padding: 8px;
+      border-radius: 14px;
+      background: var(--ink);
+      transform: rotate(-3deg);
+    }
+
+    .brand-mark i {
+      border-radius: 50%;
+      background: #fff;
+      opacity: .95;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: .02em;
+    }
+
+    .subtitle {
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .header-actions, .toolbar, .board-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: #fff;
+      padding: 0 13px;
+      cursor: pointer;
+      transition: .15s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); border-color: #d8d2c7; }
+    .btn.primary { border-color: var(--accent); background: var(--accent); color: #fff; }
+    .btn.icon { width: 38px; padding: 0; font-size: 18px; }
+    .btn:disabled { opacity: .35; cursor: default; transform: none; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 190px minmax(480px, 1fr) 210px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .left-panel, .right-panel { padding: 16px; }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .template-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .template {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      padding: 8px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .template:hover, .template.active { border-color: var(--accent); background: var(--accent-soft); }
+
+    .template-preview {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      padding: 3px;
+      border-radius: 8px;
+      background: #f2efe8;
+    }
+
+    .template-preview i { border-radius: 50%; }
+    .template-name { font-size: 12px; font-weight: 700; }
+    .template-size { margin-top: 2px; color: var(--muted); font-size: 10px; }
+
+    .board-panel { padding: 14px 14px 12px; }
+
+    .board-toolbar {
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 2px 10px;
+    }
+
+    .tool-group { display: flex; gap: 6px; }
+
+    .tool {
+      height: 32px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      padding: 0 10px;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .tool.active { background: var(--accent-soft); color: var(--accent); }
+
+    .board-wrap {
+      display: grid;
+      place-items: center;
+      min-height: 590px;
+      overflow: auto;
+      border-radius: 13px;
+      background:
+        linear-gradient(45deg, #edeae2 25%, transparent 25%),
+        linear-gradient(-45deg, #edeae2 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #edeae2 75%),
+        linear-gradient(-45deg, transparent 75%, #edeae2 75%);
+      background-size: 24px 24px;
+      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+      background-color: #f5f2ea;
+    }
+
+    .board {
+      display: grid;
+      width: min(540px, 82vw);
+      aspect-ratio: 1;
+      padding: 12px;
+      border: 10px solid #dcd7cc;
+      border-radius: 22px;
+      background: #b9b5aa;
+      box-shadow: 0 14px 30px rgba(63, 58, 48, .18), inset 0 0 0 2px #a9a59b;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .cell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border: 1px solid rgba(80, 78, 73, .16);
+      border-radius: 50%;
+      background: #e9e6de;
+      box-shadow: inset 1px 1px 2px rgba(255,255,255,.5);
+    }
+
+    .cell.filled { border: 1px solid rgba(0,0,0,.12); box-shadow: inset 3px 3px 5px rgba(255,255,255,.28), inset -2px -2px 4px rgba(0,0,0,.12); }
+    .cell.preview { opacity: .35; }
+
+    .palette {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .swatch {
+      position: relative;
+      aspect-ratio: 1;
+      border: 3px solid #fff;
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 0 0 1px var(--line);
+    }
+
+    .swatch.active { box-shadow: 0 0 0 3px var(--ink); }
+    .swatch[data-name]::after {
+      content: attr(data-name);
+      position: absolute;
+      left: 50%;
+      bottom: -14px;
+      transform: translateX(-50%);
+      color: var(--muted);
+      font-size: 8px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .swatch:hover::after { opacity: 1; }
+
+    .color-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 22px; }
+    .color-actions .btn { width: 100%; padding: 0 5px; font-size: 11px; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .stat {
+      border-radius: 10px;
+      background: #f7f5ef;
+      padding: 9px;
+      text-align: center;
+    }
+    .stat strong { display: block; font-size: 18px; }
+    .stat span { color: var(--muted); font-size: 10px; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translate(-50%, 20px);
+      border-radius: 999px;
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 16px;
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: .25s ease;
+    }
+    .toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 150px 1fr; }
+      .right-panel { grid-column: 1 / -1; }
+      .palette { grid-template-columns: repeat(10, 34px); }
+      .board-wrap { min-height: 520px; }
+    }
+
+    @media (max-width: 680px) {
+      .app { padding: 18px 12px 28px; }
+      header { align-items: flex-start; }
+      .header-actions .btn:not(.primary) { display: none; }
+      .layout { grid-template-columns: 1fr; }
+      .left-panel { order: 2; }
+      .right-panel { order: 3; }
+      .template-list { grid-template-columns: repeat(3, 1fr); }
+      .template { display: grid; text-align: center; justify-items: center; }
+      .board-wrap { min-height: auto; padding: 14px 0; }
+      .board { width: calc(100vw - 52px); }
+      .board-toolbar { height: auto; align-items: flex-start; }
+      .tool { padding: 0 7px; }
+      .palette { grid-template-columns: repeat(8, 34px); }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <div>
+          <h1>拼拼豆豆</h1>
+          <div class="subtitle">Perler Studio · 小小拼豆大世界</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn" id="saveBtn">儲存作品</button>
+        <button class="btn" id="loadBtn">載入作品</button>
+        <button class="btn primary" id="newBtn">＋ 新作品</button>
+      </div>
+    </header>
+
+    <section class="layout">
+      <aside class="panel left-panel">
+        <div class="panel-title">圖樣範本 <span id="templateCount">3</span></div>
+        <div class="template-list" id="templateList"></div>
+      </aside>
+
+      <section class="panel board-panel">
+        <div class="board-toolbar">
+          <div class="tool-group">
+            <button class="tool active" data-tool="draw">✎ 拼豆</button>
+            <button class="tool" data-tool="erase">⌫ 擦除</button>
+            <button class="tool" data-tool="fill">▰ 填滿</button>
+          </div>
+          <div class="toolbar">
+            <button class="btn icon" id="undoBtn" title="復原">↶</button>
+            <button class="btn icon" id="redoBtn" title="重做">↷</button>
+          </div>
+        </div>
+        <div class="board-wrap">
+          <div class="board" id="board" aria-label="拼豆畫板"></div>
+        </div>
+      </section>
+
+      <aside class="panel right-panel">
+        <div class="panel-title">豆豆顏色</div>
+        <div class="palette" id="palette"></div>
+        <div class="color-actions">
+          <button class="btn" id="clearBtn">清除畫板</button>
+          <button class="btn" id="guideBtn">範本提示</button>
+        </div>
+        <div class="stats">
+          <div class="stat"><strong id="beadCount">0</strong><span>已放豆豆</span></div>
+          <div class="stat"><strong id="progress">0%</strong><span>範本完成度</span></div>
+        </div>
+      </aside>
+    </section>
+  </main>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const SIZE = 16;
+    const paletteColors = [
+      { name: "奶油", value: "#f7edcf" }, { name: "櫻花", value: "#f7a9ba" },
+      { name: "珊瑚", value: "#ef6b61" }, { name: "橘子", value: "#f7a83b" },
+      { name: "檸檬", value: "#f6dc62" }, { name: "草綠", value: "#79bd70" },
+      { name: "薄荷", value: "#63c6aa" }, { name: "天空", value: "#70b7df" },
+      { name: "寶藍", value: "#487cc1" }, { name: "紫藤", value: "#9581d8" },
+      { name: "莓紫", value: "#be74b5" }, { name: "巧克力", value: "#796052" },
+      { name: "炭灰", value: "#555862" }, { name: "白色", value: "#ffffff" },
+      { name: "黑色", value: "#34343b" }, { name: "紅寶石", value: "#d94b62" }
+    ];
+
+    const templates = [
+      { name: "莓果小花", size: "16 × 16", pixels: makeFlower() },
+      { name: "太空船", size: "16 × 16", pixels: makeRocket() },
+      { name: "藍莓貓", size: "16 × 16", pixels: makeCat() }
+    ];
+
+    let grid = Array(SIZE * SIZE).fill(null);
+    let selectedColor = paletteColors[8].value;
+    let tool = "draw";
+    let activeTemplate = null;
+    let showGuide = false;
+    let isPainting = false;
+    let history = [];
+    let future = [];
+
+    const board = document.getElementById("board");
+    const toastEl = document.getElementById("toast");
+
+    function makeFlower() {
+      const p = Array(SIZE * SIZE).fill(null);
+      const set = (r,c,v) => p[r*SIZE+c] = v;
+      const pink="#f7a9ba", coral="#ef6b61", yellow="#f6dc62", green="#79bd70";
+      [[5,7],[5,8],[6,6],[6,9],[7,5],[7,10],[8,5],[8,10],[9,6],[9,9],[10,7],[10,8]].forEach(([r,c])=>set(r,c,pink));
+      [[7,7],[7,8],[8,7],[8,8]].forEach(([r,c])=>set(r,c,yellow));
+      [[11,7],[12,7],[13,7],[14,7]].forEach(([r,c])=>set(r,c,green));
+      [[11,6],[12,6],[13,6],[14,6],[11,8],[12,8],[13,8],[14,8],[10,5],[10,9]].forEach(([r,c])=>set(r,c,coral));
+      [[12,5],[13,5],[12,9],[13,9]].forEach(([r,c])=>set(r,c,green));
+      return p;
+    }
+
+    function makeRocket() {
+      const p = Array(SIZE * SIZE).fill(null);
+      const set=(r,c,v)=>p[r*SIZE+c]=v;
+      const white="#ffffff", blue="#487cc1", red="#ef6b61", yellow="#f6dc62";
+      [[2,8]].forEach(x=>set(...x,white));
+      [[3,7],[3,8],[3,9],[4,6],[4,7],[4,8],[4,9],[4,10],[5,6],[5,7],[5,8],[5,9],[5,10],[6,6],[6,7],[6,8],[6,9],[6,10],[7,6],[7,7],[7,8],[7,9],[7,10],[8,6],[8,7],[8,8],[8,9],[8,10],[9,7],[9,8],[9,9]].forEach(x=>set(...x,white));
+      [[5,8],[6,8],[7,8],[8,8]].forEach(x=>set(...x,blue));
+      [[10,6],[10,10],[11,5],[11,11],[12,5],[12,11],[13,6],[13,10]].forEach(x=>set(...x,red));
+      [[10,7],[10,8],[10,9],[11,7],[11,8],[11,9],[12,7],[12,8],[12,9]].forEach(x=>set(...x,yellow));
+      [[14,8]].forEach(x=>set(...x,red));
+      return p;
+    }
+
+    function makeCat() {
+      const p = Array(SIZE * SIZE).fill(null);
+      const set=(r,c,v)=>p[r*SIZE+c]=v;
+      const blue="#70b7df", white="#ffffff", dark="#34343b", pink="#f7a9ba";
+      [[3,4],[3,5],[3,10],[3,11],[4,3],[4,12],[5,3],[5,12],[6,3],[6,12],[7,3],[7,12],[8,3],[8,12],[9,3],[9,12],[10,4],[10,11],[11,5],[11,10]].forEach(x=>set(...x,blue));
+      [[4,4],[4,5],[4,10],[4,11],[5,4],[5,5],[5,6],[5,9],[5,10],[5,11],[6,4],[6,5],[6,6],[6,7],[6,8],[6,9],[6,10],[6,11],[7,4],[7,5],[7,6],[7,7],[7,8],[7,9],[7,10],[7,11],[8,4],[8,5],[8,6],[8,7],[8,8],[8,9],[8,10],[8,11],[9,4],[9,5],[9,6],[9,7],[9,8],[9,9],[9,10],[9,11],[10,5],[10,6],[10,9],[10,10],[11,6],[11,7],[11,8],[11,9]].forEach(x=>set(...x,white));
+      [[6,6],[6,9],[8,7],[8,8],[9,7],[9,8],[10,8]].forEach(x=>set(...x,dark));
+      [[7,7],[7,8]].forEach(x=>set(...x,pink));
+      return p;
+    }
+
+    function init() {
+      board.style.gridTemplateColumns = `repeat(${SIZE}, 1fr)`;
+      for (let i=0;i<SIZE*SIZE;i++) {
+        const cell=document.createElement("div");
+        cell.className="cell";
+        cell.dataset.index=i;
+        board.appendChild(cell);
+      }
+
+      paletteColors.forEach((color, i) => {
+        const swatch=document.createElement("button");
+        swatch.className="swatch"+(i===8?" active":"");
+        swatch.style.background=color.value;
+        swatch.dataset.name=color.name;
+        swatch.title=color.name;
+        swatch.addAttribute?.("aria-label", color.name);
+        swatch.addEventListener("click", () => {
+          selectedColor=color.value;
+          document.querySelectorAll(".swatch").forEach(x=>x.classList.remove("active"));
+          swatch.classList.add("active");
+        });
+        document.getElementById("palette").appendChild(swatch);
+      });
+
+      renderTemplates();
+      render();
+      bindEvents();
+    }
+
+    function renderTemplates() {
+      const list=document.getElementById("templateList");
+      list.innerHTML="";
+      templates.forEach((template,i)=>{
+        const button=document.createElement("button");
+        button.className="template";
+        const preview=document.createElement("div");
+        preview.className="template-preview";
+        for(let j=0;j<16;j++) {
+          const dot=document.createElement("i");
+          const p=template.pixels[Math.floor(j/4)*4+(j%4)];
+          dot.style.background=p||"#e4e1d8";
+          preview.appendChild(dot);
+        }
+        button.appendChild(preview);
+        const text=document.createElement("div");
+        text.innerHTML=`<div class="template-name">${template.name}</div><div class="template-size">${template.size}</div>`;
+        button.appendChild(text);
+        button.addEventListener("click",()=>selectTemplate(i));
+        list.appendChild(button);
+      });
+    }
+
+    function selectTemplate(index) {
+      activeTemplate=index;
+      document.querySelectorAll(".template").forEach((x,i)=>x.classList.toggle("active",i===index));
+      showGuide=true;
+      render();
+      toast(`已套用「${templates[index].name}」提示`);
+    }
+
+    function bindEvents() {
+      board.addEventListener("pointerdown", event=>{
+        if(!event.target.classList.contains("cell")) return;
+        isPainting=true;
+        applyCell(event.target, true);
+      });
+      board.addEventListener("pointerover", event=>{
+        if(isPainting && event.target.classList.contains("cell")) applyCell(event.target, false);
+      });
+      window.addEventListener("pointerup",()=>{ if(isPainting){isPainting=false; updateHistoryState();} });
+
+      document.querySelectorAll(".tool").forEach(button=>{
+        button.addEventListener("click",()=>{
+          tool=button.dataset.tool;
+          document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));
+          button.classList.add("active");
+        });
+      });
+
+      document.getElementById("undoBtn").addEventListener("click",undo);
+      document.getElementById("redoBtn").addEventListener("click",redo);
+      document.getElementById("clearBtn").addEventListener("click",()=>{
+        if(!grid.some(Boolean)) return;
+        pushHistory();
+        grid=Array(SIZE*SIZE).fill(null);
+        render();
+        toast("畫板已清除");
+      });
+      document.getElementById("guideBtn").addEventListener("click",()=>{
+        showGuide=!showGuide;
+        if(showGuide && activeTemplate===null) activeTemplate=0;
+        render();
+        toast(showGuide?"範本提示已開啟":"範本提示已關閉");
+      });
+      document.getElementById("saveBtn").addEventListener("click",()=>{
+        localStorage.setItem("perler-work",JSON.stringify({grid,activeTemplate}));
+        toast("作品已儲存到此瀏覽器");
+      });
+      document.getElementById("loadBtn").addEventListener("click",()=>{
+        const saved=localStorage.getItem("perler-work");
+        if(!saved) return toast("還沒有已儲存的作品");
+        pushHistory();
+        const data=JSON.parse(saved);
+        grid=Array.isArray(data.grid)&&data.grid.length===SIZE*SIZE?data.grid:Array(SIZE*SIZE).fill(null);
+        activeTemplate=data.activeTemplate;
+        render();
+        toast("已載入作品");
+      });
+      document.getElementById("newBtn").addEventListener("click",()=>{
+        if(grid.some(Boolean)) pushHistory();
+        grid=Array(SIZE*SIZE).fill(null);
+        activeTemplate=null;
+        showGuide=false;
+        document.querySelectorAll(".template").forEach(x=>x.classList.remove("active"));
+        render();
+        toast("已開啟新作品");
+      });
+    }
+
+    function applyCell(cell, recordHistory) {
+      const index=Number(cell.dataset.index);
+      if(tool==="fill") {
+        if(recordHistory) pushHistory();
+        const target=grid[index];
+        const fill=(i)=>{
+          if(grid[i]!==target) return;
+          grid[i]=selectedColor;
+          const r=Math.floor(i/SIZE),c=i%SIZE;
+          if(r>0)fill(i-SIZE); if(r<SIZE-1)fill(i+SIZE);
+          if(c>0)fill(i-1); if(c<SIZE-1)fill(i+1);
+        };
+        fill(index);
+        render();
+        return;
+      }
+      if(grid[index]===(tool==="erase"?null:selectedColor)) return;
+      if(recordHistory) pushHistory();
+      grid[index]=tool==="erase"?null:selectedColor;
+      render();
+    }
+
+    function pushHistory() {
+      history.push(JSON.stringify(grid));
+      if(history.length>50) history.shift();
+      future=[];
+      updateHistoryButtons();
+    }
+
+    function updateHistoryState() { updateHistoryButtons(); }
+    function undo() {
+      if(!history.length) return;
+      future.push(JSON.stringify(grid));
+      grid=JSON.parse(history.pop());
+      render();
+      updateHistoryButtons();
+    }
+    function redo() {
+      if(!future.length) return;
+      history.push(JSON.stringify(grid));
+      grid=JSON.parse(future.pop());
+      render();
+      updateHistoryButtons();
+    }
+    function updateHistoryButtons() {
+      document.getElementById("undoBtn").disabled=!history.length;
+      document.getElementById("redoBtn").disabled=!future.length;
+    }
+
+    function render() {
+      [...board.children].forEach((cell,i)=>{
+        cell.className="cell";
+        cell.style.background="";
+        if(grid[i]) {
+          cell.classList.add("filled");
+          cell.style.background=grid[i];
+        } else if(showGuide&&activeTemplate!==null&&templates[activeTemplate].pixels[i]) {
+          cell.classList.add("preview");
+          cell.style.background=templates[activeTemplate].pixels[i];
+        }
+      });
+      const count=grid.filter(Boolean).length;
+      document.getElementById("beadCount").textContent=count;
+      let percent=0;
+      if(activeTemplate!==null) {
+        const target=templates[activeTemplate].pixels;
+        const required=target.filter(Boolean).length;
+        const matched=target.filter((v,i)=>v&&grid[i]===v).length;
+        percent=required?Math.round(matched/required*100):0;
+      }
+      document.getElementById("progress").textContent=percent+"%";
+      updateHistoryButtons();
+    }
+
+    function toast(message) {
+      toastEl.textContent=message;
+      toastEl.classList.add("show");
+      clearTimeout(toastEl._timer);
+      toastEl._timer=setTimeout(()=>toastEl.classList.remove("show"),1800);
+    }
+
+    init();
+  </script>
+</body>
+</html>
